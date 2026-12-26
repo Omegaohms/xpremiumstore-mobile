@@ -24,9 +24,9 @@ jobs:
         run: cp app/build/outputs/apk/release/app-release.apk XPremiumstore.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: XPremiumStore-v2.0
+          name: XPremiumstore-v2.1
           path: XPremiumstore.apk
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release create v2.0 --latest XPremiumstore.apk --title "X Premium Store v2.0" --notes "Latest Android app build" || gh release upload v2.0 XPremiumstore.apk --clobber
+        run: gh release create v2.1 --latest XPremiumstore.apk --title "X Premium Store v2.1" --notes "Native Android UI/UX with bubble animations" || gh release upload v2.1 XPremiumstore.apk --clobber
