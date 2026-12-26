@@ -47,7 +47,7 @@ object ApiClient {
     }; out
   } }
   suspend fun createOrder(product: ProductItem, planKey: String, network: String, account: String, refCode: String): Result<CreatedOrder> = withContext(Dispatchers.IO) { runCatching {
-    val body = JSONObject().put("product", product.key).put("plan", planKey).put("network", network).put("ref_code", refCode).put("twitter", account)
+    val body = JSONObject().put("product", product.key).put("plan", planKey).put("network", network).put("ref_code", refCode).put("twitter", account).put("source", "Android App").put("source", "Android App")
     if (product.cred) body.put("email", account)
     val d = req("/create-order", "POST", body)
     if (!d.optBoolean("ok", false)) error(d.optString("error", "Could not create order."))
@@ -63,7 +63,7 @@ object ApiClient {
     OrderLookup(d.optBoolean("found", false), d.optString("order_id", orderId), d.optString("product"), d.optString("plan"), d.optString("status"), d.optString("verify_status"), d.optString("network"), d.optString("date"), d.optString("twitter"), d.optBoolean("creds_submitted", false))
   } }
   suspend fun submitCredentials(orderId: String, twitter: String, password: String, backupCode: String, gmail: String): Result<Unit> = withContext(Dispatchers.IO) { runCatching {
-    val d = req("/submit-credentials", "POST", JSONObject().put("order_id", orderId).put("twitter", twitter).put("password", password).put("backup_code", backupCode).put("gmail", gmail))
+    val d = req("/submit-credentials", "POST", JSONObject().put("order_id", orderId).put("twitter", twitter).put("password", password).put("backup_code", backupCode).put("gmail", gmail).put("source", "Android App"))
     if (!d.optBoolean("ok", false)) error(d.optString("error", "Could not submit login details."))
   } }
   fun saveOrder(ctx: Context, o: SavedOrder) {

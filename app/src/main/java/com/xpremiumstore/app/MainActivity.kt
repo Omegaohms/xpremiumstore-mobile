@@ -41,7 +41,8 @@ private data class NavTab(val label: String, val icon: ImageVector)
   var selectedProduct by remember { mutableStateOf<ProductItem?>(null) }; var credsPrompt by remember { mutableStateOf<Pair<String, String>?>(null) }
   var savedOrders by remember { mutableStateOf(ApiClient.loadOrders(ctx)) }
   fun refreshCatalogue() { loading = true; loadErr = null; scope.launch { ApiClient.fetchCatalogue().onSuccess { products = it }.onFailure { loadErr = "Could not reach store server. Tap retry." }; loading = false } }
-  LaunchedEffect(Unit) { refreshCatalogue() }
+  var updateInfo by remember { mutableStateOf<UpdateInfo?>(null) }
+  LaunchedEffect(Unit) { refreshCatalogue(); AppUpdater.checkForUpdate().onSuccess { if (it != null) updateInfo = it } }
   val tabs = listOf(NavTab("Store", Icons.Rounded.Storefront), NavTab("Orders", Icons.Rounded.ReceiptLong), NavTab("Earn", Icons.Rounded.MonetizationOn), NavTab("Support", Icons.Rounded.SupportAgent))
   Scaffold(containerColor = BgDark, bottomBar = { NavigationBar(containerColor = NavBg, tonalElevation = 0.dp) { tabs.forEachIndexed { idx, t -> NavigationBarItem(selected = tab == idx, onClick = { tab = idx }, icon = { Icon(t.icon, t.label) }, label = { Text(t.label, fontSize = 11.sp, fontWeight = if (tab == idx) FontWeight.Bold else FontWeight.Medium) }, colors = NavigationBarItemDefaults.colors(selectedIconColor = Gold, selectedTextColor = Gold, unselectedIconColor = Muted, unselectedTextColor = Muted, indicatorColor = Gold.copy(0.14f))) } } }) { pad ->
     Box(Modifier.fillMaxSize().padding(pad)) {
@@ -50,6 +51,7 @@ private data class NavTab(val label: String, val icon: ImageVector)
   }
   selectedProduct?.let { prod -> OrderCheckoutSheet(product = prod, onDismiss = { selectedProduct = null }, onOrderSaved = { savedOrders = ApiClient.loadOrders(ctx) }, onOpenCreds = { id, tw -> credsPrompt = id to tw }) }
   credsPrompt?.let { (oid, tw) -> XpCredsDialog(orderId = oid, initialTwitter = tw, onDismiss = { credsPrompt = null }) }
+  updateInfo?.let { u -> UpdateDialog(u, onDismiss = { updateInfo = null }, onUpdate = { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(u.downloadUrl))) }) }
 }
 @Composable fun StoreTab(products: List<ProductItem>, loading: Boolean, error: String?, onRefresh: () -> Unit, onSelect: (ProductItem) -> Unit) {
   var activeCat by remember { mutableStateOf("All") }
